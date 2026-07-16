@@ -1,0 +1,44 @@
+version: "3"
+
+services:
+  db:
+    image: mariadb:10.6
+    container_name: blessingskin-db
+    restart: always
+    # 可以使用3306端口連線資料庫
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: blessingskin
+      MYSQL_USER: bsuser
+      MYSQL_PASSWORD: bspass
+    volumes:
+      - db_data:/var/lib/mysql
+    command: --bind-address=0.0.0.0
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: always
+    #使用80端口連接資料庫管理網頁
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+
+  blessingskin:
+    image: dzzhyk/minecraft-blessing-skin-docker:6.0.2
+    container_name: blessingskin
+    restart: always
+    #使用8080端口連接皮膚站的網頁
+    ports:
+      - "8080:8080"
+    volumes:
+      - bs_data:/data
+    depends_on:
+      - db
+
+volumes:
+  db_data:
+  bs_data:
